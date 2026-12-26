@@ -6,16 +6,17 @@
 #!category=去广告
 #!tag=NB助手, 去广告
 #!system=iOS, iPadOS
-#!date=2026-12-26 22:22:00
+#!loon_version=3.5.1(983)
+#!date=2026-12-26 22:26:00
 
 [Argument]
 block_enable = switch,true,tag=拦截广告（签名时关闭）
 
 [Script]
 # 众简广告平台：广告下发 api-dsp / 埋点 api-events / 配置 api-cfg
-NB助手广告拦截 = type=http-request, pattern=^https://([a-z0-9-]+\.)*8ziben\.com/, script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/nb_adblock.js, timeout=10, tag=NB助手广告拦截, enable={block_enable}
+request if ${url} ~= /^https:\/\/([a-z0-9-]+\.)*8ziben\.com\//i then script("https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/nb_adblock.js") with enable=${block_enable}, tag="NB助手广告拦截", timeout=10
 # 广告落地页静态资源
-NB助手落地页拦截 = type=http-request, pattern=^https://static\.fliduo\.cn/, script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/nb_adblock.js, timeout=10, tag=NB助手落地页拦截, enable={block_enable}
+request if ${url} ~= /^https:\/\/static\.fliduo\.cn\//i then script("https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/nb_adblock.js") with enable=${block_enable}, tag="NB助手落地页拦截", timeout=10
 
 [MITM]
 hostname = *.8ziben.com, static.fliduo.cn
