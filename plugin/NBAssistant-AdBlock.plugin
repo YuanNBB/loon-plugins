@@ -1,0 +1,18 @@
+#!name=NB助手去广告
+#!desc=拦截 NB助手（XNZS）内置的众简广告 SDK（8ziben.com）与广告落地页域名。基于 2026-12-26 抓包分析：开屏/插屏广告由 api-dsp.8ziben.com 下发，展示/点击/跳过埋点上报至 api-events.8ziben.com。纯域名规则，无需 MITM。若广告仍在，清除 NB助手缓存或重装后生效。
+#!author=YuanNBB
+#!homepage=https://github.com/YuanNBB/loon-plugins
+#!raw-url=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/plugin/NBAssistant-AdBlock.plugin
+#!category=去广告
+#!tag=NB助手, 去广告
+#!system=iOS, iPadOS
+#!date=2026-12-26 22:05:00
+
+[Rule]
+# 众简广告平台（杭州众简信息技术）：广告下发 api-dsp / 埋点 api-events / 配置 api-cfg
+DOMAIN-SUFFIX,8ziben.com,REJECT
+# 广告落地页静态资源（抓包中出现 /html/advert/ 页面）
+DOMAIN,static.fliduo.cn,REJECT
+
+# 可选：个推推送 SDK（ido.gepush.com），拦截可能影响推送通知，默认不启用，需要时去掉注释
+# DOMAIN,ido.gepush.com,REJECT
