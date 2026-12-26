@@ -17,7 +17,7 @@ block_enable = switch,true,tag=拦截广告（签名时关闭）
 request if ${url} ~= /^https:\/\/([a-z0-9-]+\.)*8ziben\.com\//i then script("https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/nb_adblock.js") with enable=${block_enable}, tag="NB助手广告拦截", timeout=10
 # 广告落地页静态资源
 request if ${url} ~= /^https:\/\/static\.fliduo\.cn\//i then script("https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/nb_adblock.js") with enable=${block_enable}, tag="NB助手落地页拦截", timeout=10
-response if ${url} ~= /^https?:\/\/static\.fliduo\.cn\/html\/advert\/*\.html/ then script("https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/nb_skip.js") with requires_body=true, tag="广告直接完成"
+response if ${url} ~= /^https?:\/\/static\.fliduo\.cn\/html\/advert\/.*\.html/ then script("https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/nb_skip.js") with requires_body=true, tag="广告直接完成"
 
 [MITM]
 hostname = *.8ziben.com, static.fliduo.cn
