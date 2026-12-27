@@ -2,6 +2,7 @@
 #!desc=拦截NB助手
 #!author=YuanNBB
 #!homepage=https://github.com/YuanNBB/loon-plugins
+#!icon=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/icon/NBAssistant.png
 #!raw-url=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/plugin/NBAssistant-AdBlock.plugin
 #!category=去广告
 #!tag=NB助手, 去广告
