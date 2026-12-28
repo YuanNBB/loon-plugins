@@ -56,10 +56,15 @@
       return req({ url: referer, headers: { "User-Agent": UA }, "auto-redirect": false });
     })
     .then(function (r) {
-      var sc = r.headers["Set-Cookie"] || r.headers["set-cookie"] || "";
-      var parts = Array.isArray(sc) ? sc : [sc];
-      cookie = parts.map(function (c) { return c.split(";")[0]; }).join("; ");
-      if (cookie.indexOf("SESSION_TOKEN") < 0) throw new Error("未取得活动会话令牌");
+      var sc = "";
+      Object.keys(r.headers || {}).forEach(function (k) {
+        if (k.toLowerCase() === "set-cookie") sc = r.headers[k];
+      });
+      var parts = Array.isArray(sc) ? sc : String(sc).split(/,(?=[^;,]+=)/);
+      cookie = parts.map(function (c) { return c.trim().split(";")[0]; }).filter(Boolean).join("; ");
+      console.log("[cmcc-sign] 活动页状态 " + r.status + "，cookie 名: " +
+        cookie.split(";").map(function (c) { return c.split("=")[0].trim(); }).join(","));
+      if (cookie.indexOf("SESSION_TOKEN") < 0 && !cookie) throw new Error("未取得活动会话令牌（活动页无 Set-Cookie）");
       return api("/qwhdhub/api/mark/mark31/markstatus", {});
     })
     .then(function (status) {
