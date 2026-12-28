@@ -7,11 +7,14 @@
 [Argument]
 capture = switch,true,tag=抓取开关,desc=打开后，进签到有礼页面会自动保存签到凭证；抓完可以关掉
 sign_enable = switch,true,tag=每日签到,desc=打开后每天 8:05 自动签到
+verify = switch,false,tag=签名验证,desc=研究用：本地验证 App 原生接口 xs/x-sign 签名规则，结果写日志
 
 [MITM]
-hostname = wx.10086.cn
+hostname = wx.10086.cn, client.app.coc.10086.cn
 
 [Script]
 http-request ^https://wx\.10086\.cn/qwhdsso/appTokenLogin script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/cmcc_capture.js, requires-body=true, tag=中国移动签到凭证抓取, enable={capture}
 
 cron "5 8 * * *" script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/cmcc_sign.js, timeout=60, tag=中国移动签到, enable={sign_enable}
+
+http-request ^https://client\.app\.coc\.10086\.cn/ script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/cmcc_xs_verify.js, requires-body=true, tag=移动签名验证, enable={verify}
