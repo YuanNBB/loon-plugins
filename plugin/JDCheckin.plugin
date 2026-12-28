@@ -1,0 +1,19 @@
+#!name=京东每日签到
+#!desc=京东签到（自用版）；用法：装好插件，打开重写和 cron，打开京东 App 收到抓取成功通知后关掉「抓取开关」。签到脚本来自 xiaotaiye88/qx-jd-scripts（jdpro 的 QX 打包版，持续维护），通过兼容层在 Loon 中运行，上游更新自动跟随。含 hs每日签到（每天8:15）与天天领豆（每天6:02/16:02）。
+#!author=YuanNBB（兼容层）/ xiaotaiye88（签到脚本）
+#!icon=https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/jingdong.png
+#!homepage=https://github.com/YuanNBB/loon-plugins
+#!raw-url=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/plugin/JDCheckin.plugin
+
+[Argument]
+capture = switch,true,tag=抓取开关,desc=打开后，打开京东 App 会自动保存签到要用的 Cookie；抓完可以关掉
+
+[MITM]
+hostname = api.m.jd.com, me-api.jd.com, ms.jr.jd.com
+
+[Script]
+http-request ^https?://(api\.m\.jd\.com/client\.action\?|me-api\.jd\.com/user_new/info/GetJDUserInfoUnion\?|ms\.jr\.jd\.com/gw/generic/hy/h5/m/appSign\?) script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/jd_capture.js?v=2, requires-body=false, tag=京东每日签到 Cookie, argument="key=CookiesJD&source=cookie&title=京东每日签到", enable={capture}
+
+cron "15 8 * * *" script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/jd_qx_shim.js, timeout=300, tag=hs每日签到, img-url=https://raw.githubusercontent.com/58xinian/icon/master/jx_sign.png, argument="url=https%3A%2F%2Fraw.githubusercontent.com%2Fxiaotaiye88%2Fqx-jd-scripts%2Fmaster%2Fscripts%2Fjd_hssign.qx.js", enable=true
+
+cron "2 6,16 * * *" script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/jd_qx_shim.js, timeout=300, tag=天天领豆, img-url=https://raw.githubusercontent.com/58xinian/icon/master/jd_bean_home.png, argument="url=https%3A%2F%2Fraw.githubusercontent.com%2Fxiaotaiye88%2Fqx-jd-scripts%2Fmaster%2Fscripts%2Fjd_signbeanact_.qx.js", enable=true
