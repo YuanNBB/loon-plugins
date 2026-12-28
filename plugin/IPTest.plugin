@@ -1,0 +1,13 @@
+#!name=节点质量查询
+#!desc=适用于Loon的节点质量查询（自用优化版）。在节点（策略）页面选择一个节点长按，出现菜单后点击。优化：出口IP查询改HTTPS双接口竞速、全部数据源并行、单请求8秒超时、结果缓存10分钟、综合评级投票制。测试某些出站倾向（使用）IPv6的节点会导致ippure查询不到。由于某些网站是抓取内容分析，可能会偶尔失败。原版来自 Roddy-D/Loon_plugins。
+#!author=Roddy-D（原版）/ YuanNBB（优化）
+#!homepage=https://github.com/YuanNBB/loon-plugins
+#!raw-url=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/plugin/IPTest.plugin
+#!icon=https://raw.githubusercontent.com/Roddy-D/Loon_plugins/refs/heads/main/icon/iptest.png
+#!tag=节点质量
+
+[Argument]
+mask_ip = switch,false,tag=IP打码（截图分享时打开）
+
+[Script]
+generic script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/iptest.js, timeout=25, tag=节点质量查询, img-url=globe.asia.australia.system, argument="mask_ip={mask_ip}"
