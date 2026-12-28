@@ -22,7 +22,7 @@ earn_bean = switch,true,tag=天天赚京豆,desc=打开后按计划执行天天�
 daily_rights = switch,true,tag=天天领权益,desc=打开后按计划执行天天领权益
 bean_activity = switch,true,tag=京豆活动合集,desc=打开后按计划执行京豆活动合集
 points_phone = switch,true,tag=积分换话费,desc=打开后按计划执行积分换话费
-vu50 = switch,true,tag=V你50超市卡,desc=打开后按计划执行V你50超市卡
+vu50 = switch,false,tag=V你50超市卡（暂不可用）,desc=打开后按计划执行V你50超市卡
 luck_draw = switch,true,tag=天天抽好运,desc=打开后按计划执行天天抽好运
 gold_egg = switch,true,tag=天天砸金蛋,desc=打开后按计划执行天天砸金蛋
 game_bean = switch,true,tag=互动游戏赚豆,desc=打开后按计划执行互动游戏赚豆
