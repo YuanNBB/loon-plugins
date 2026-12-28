@@ -7,7 +7,7 @@
 // 5. 综合评级投票制：单个数据源误报不再直接全红
 // 6. MaskIP 兼容 [Argument] 开关与旧版持久化设置
 const IPPURE_URL = "https://my.ippure.com/v1/info";
-const IP_APIS = ["https://api.ipapi.is/", "https://api64.ipify.org?format=json"];
+const IP_APIS = ["https://api.ipapi.is/", "https://api.ipify.org?format=json", "https://ipinfo.io/json", "http://ip-api.com/json?lang=zh-CN"];
 const IPAPI_IS_URL = "https://api.ipapi.is/";
  
 // 从环境参数获取节点名
@@ -403,8 +403,8 @@ async function fetchIpinfoIo(ip) {
   for (const r of ipResults) {
     if (r.status !== "fulfilled") continue;
     const j = safeJsonParse(r.value.data);
-    if (j && j.ip) {
-      ip = j.ip;
+    if (j && (j.ip || j.query)) {
+      ip = j.ip || j.query;
       if (j.location || j.asn) cachedIpapiResponse = j;
       break;
     }
