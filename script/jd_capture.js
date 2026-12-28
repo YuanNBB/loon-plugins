@@ -1,7 +1,12 @@
 // jd_capture.js — 京东 Cookie 抓取（自用修改版）
-// 原版 fmz_checkin_capture.js 依赖 $argument 为对象（$argument.key），
-// 在当前 Loon 版本的旧式 http-request 语法下 $argument 可能是字符串，
-// 导致 key 取不到、脚本静默退出。本脚本直接写死 key，并兼容两种 $argument 形式。
+// 原版 fmz_checkin_capture.js 有两个问题：
+// 1. 依赖 $argument 为对象（$argument.key），当前 Loon 旧式 http-request 语法下
+//    $argument 可能是字符串，导致 key 取不到、脚本静默退出。
+// 2. 把原始 Cookie 字符串直接写入 CookiesJD，但签到脚本 JD_DailyBonus.js
+//    要求 CookiesJD 是 JSON 数组：[{"cookie":"pt_key=xxx;pt_pin=yyy;"}]，
+//    原始字符串会导致签到时 JSON Parse error。
+// 本脚本写死 key、兼容两种 $argument 形式，并按签到脚本要求的 JSON 格式写入，
+// 按 pt_pin 合并多账号，只保存带登录态的 Cookie。
 (function () {
   var key = "CookiesJD";
   var title = "京东每日签到";
@@ -34,17 +39,36 @@
   }
   cookie = (cookie || "").trim();
 
-  // 只保存带登录态的 Cookie，避免把未登录的请求写进去
-  if (!cookie || (cookie.indexOf("pt_key=") === -1 && cookie.indexOf("pt_pin=") === -1)) {
-    $done({});
-    return;
+  function pick(name) {
+    var m = cookie.match(new RegExp("(?:^|;\\s*)" + name + "=([^;]*)"));
+    return m ? m[1] : "";
   }
 
-  var old = "";
-  try { old = $persistentStore.read(key) || ""; } catch (e) {}
-  if (old === cookie) { $done({}); return; }
+  var ptKey = pick("pt_key");
+  var ptPin = pick("pt_pin");
+  if (!ptKey || !ptPin) { $done({}); return; }
 
-  try { $persistentStore.write(cookie, key); } catch (e) {}
+  var value = "pt_key=" + ptKey + ";pt_pin=" + ptPin + ";";
+
+  var list = [];
+  try {
+    var old = $persistentStore.read(key) || "";
+    var parsed = JSON.parse(old);
+    if (parsed && typeof parsed.length === "number") list = parsed;
+  } catch (e) { list = []; }
+
+  var found = false;
+  for (var j = 0; j < list.length; j++) {
+    if (list[j] && list[j].cookie && list[j].cookie.indexOf("pt_pin=" + ptPin + ";") !== -1) {
+      if (list[j].cookie === value) { $done({}); return; }
+      list[j].cookie = value;
+      found = true;
+      break;
+    }
+  }
+  if (!found) list.push({ cookie: value });
+
+  try { $persistentStore.write(JSON.stringify(list, null, 2), key); } catch (e) {}
   try { $notification.post("✅ " + title + " Cookie 获取成功", "", key + " 已保存"); } catch (e) {}
   $done({});
 })();
