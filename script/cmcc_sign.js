@@ -71,14 +71,14 @@
       if (status.code !== "SUCCESS") throw new Error("查签到状态失败 " + status.code);
       var d = status.data || {};
       var today = new Date();
-      var date = today.getFullYear() + "-" +
-        String(today.getMonth() + 1).padStart(2, "0") + "-" +
+      var date = today.getFullYear() +
+        String(today.getMonth() + 1).padStart(2, "0") +
         String(today.getDate()).padStart(2, "0");
       // 已签到时 domark 会返回重复签到类错误，直接报状态即可
       return api("/qwhdhub/api/mark/mark31/domark", { date: date }).then(function (mark) {
         var prize = "";
         try { prize = (mark.data && (mark.data.prizeName || mark.data.prize)) || ""; } catch (e) {}
-        if (mark.code === "SUCCESS") done("", "签到成功" + (prize ? "：" + prize : ""));
+        if (mark.code === "SUCCESS" || mark.status === "HAVE_MARKED") done("", (mark.status === "HAVE_MARKED" ? "今天已签到" : "签到成功") + (prize ? "：" + prize : ""));
         else done("", "签到结果：" + (mark.msg || mark.code) + "（可能今天已签）");
       });
     })
