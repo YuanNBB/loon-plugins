@@ -79,11 +79,25 @@
       var body = $request.body || "";
       var results = [];
       if (h["xs"]) {
+        var S = "_Leadeon/SecurityOrganization";
+        var shortPath = path.replace(/^\/biz-orange/, "");
+        var lastSeg = path.split("/").pop();
         var cands = {
-          "path_body_suffix": path + "_" + body + "_Leadeon/SecurityOrganization",
-          "body_suffix": body + "_Leadeon/SecurityOrganization",
+          "path_body_suffix": path + "_" + body + S,
+          "body_suffix": body + S,
           "path_body": path + "_" + body,
-          "fullurl_body_suffix": url.split("?")[0] + "_" + body + "_Leadeon/SecurityOrganization"
+          "fullurl_body_suffix": url.split("?")[0] + "_" + body + S,
+          "shortpath_body_suffix": shortPath + "_" + body + S,
+          "lastseg_body_suffix": lastSeg + "_" + body + S,
+          "body_path_suffix": body + "_" + path + S,
+          "path_suffix_body": path + S + "_" + body,
+          "suffix_path_body": "Leadeon/SecurityOrganization_" + path + "_" + body,
+          "path_body_time_suffix": path + "_" + body + "_" + (h["x-time"]||"") + S,
+          "path_body_nonce_suffix": path + "_" + body + "_" + (h["x-nonce"]||"") + S,
+          "token_path_body_suffix": (h["x-token"]||"") + "_" + path + "_" + body + S,
+          "path_body_token_suffix": path + "_" + body + "_" + (h["x-token"]||"") + S,
+          "body_only": body,
+          "path_only_suffix": path + S
         };
         Object.keys(cands).forEach(function (name) {
           if (md5(cands[name]) === h["xs"].toLowerCase()) results.push("xs MATCH " + name);
