@@ -15,6 +15,6 @@ hostname = wx.10086.cn, client.app.coc.10086.cn
 [Script]
 http-request ^https://wx\.10086\.cn/qwhdsso/appTokenLogin script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/cmcc_capture.js, requires-body=true, tag=中国移动签到凭证抓取, enable={capture}
 
-cron "5 8 * * *" script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/cmcc_sign.js, timeout=60, tag=中国移动签到, enable={sign_enable}
+cron "5 8 * * *" script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/cmcc_sign2.js, timeout=60, tag=中国移动签到, enable={sign_enable}
 
 http-request ^https://client\.app\.coc\.10086\.cn/ script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/cmcc_xs_verify.js, requires-body=true, tag=移动签名验证, enable={verify}
