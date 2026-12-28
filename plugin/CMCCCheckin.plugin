@@ -1,0 +1,17 @@
+#!name=中国移动签到
+#!desc=中国移动 App「签到有礼」每日自动签到。用法：装好插件，抓取开关开着，进一次签到有礼页面收到抓取成功通知后关掉开关；每天 8:05 自动签到。凭证约 30 天过期，失效时重新打开抓取开关进一次页面即可。接口流程参考 mli84/cmcc-auto-checkin。
+#!author=YuanNBB
+#!homepage=https://github.com/YuanNBB/loon-plugins
+#!raw-url=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/plugin/CMCCCheckin.plugin
+
+[Argument]
+capture = switch,true,tag=抓取开关,desc=打开后，进签到有礼页面会自动保存签到凭证；抓完可以关掉
+sign_enable = switch,true,tag=每日签到,desc=打开后每天 8:05 自动签到
+
+[MITM]
+hostname = wx.10086.cn
+
+[Script]
+http-request ^https://wx\.10086\.cn/qwhdsso/appTokenLogin script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/cmcc_capture.js, requires-body=true, tag=中国移动签到凭证抓取, enable={capture}
+
+cron "5 8 * * *" script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/cmcc_sign.js, timeout=60, tag=中国移动签到, enable={sign_enable}
