@@ -14,6 +14,23 @@
     }
   } catch (e) {}
   if (!scriptUrl) { console.log("[jd-shim] 缺少 url 参数"); $done({}); return; }
+  // 包装 $httpClient：统一 30 秒超时 + 记录请求域名
+  ["get", "post", "put", "delete", "head", "options", "patch"].forEach(function (m) {
+    if (typeof $httpClient[m] !== "function") return;
+    var orig = $httpClient[m].bind($httpClient);
+    $httpClient[m] = function (opts, cb) {
+      if (typeof opts === "string") opts = { url: opts };
+      opts = opts || {};
+      if (!opts.timeout || opts.timeout < 1000) opts.timeout = 30000;
+      var host = (opts.url || "").replace(/^https?:\/\//, "").split("/")[0];
+      console.log("[qx-shim] 请求 " + m.toUpperCase() + " " + host);
+      return orig(opts, function (err, resp, data) {
+        if (err) console.log("[qx-shim] 请求失败 " + host + ": " + err);
+        if (cb) cb(err, resp, data);
+      });
+    };
+  });
+
 
   // $prefs -> $persistentStore
   if (typeof $prefs === "undefined") {
@@ -35,7 +52,7 @@
       fetch: function (opts) {
         return new Promise(function (resolve, reject) {
           var method = (opts.method || "GET").toUpperCase();
-          var req = { url: opts.url, headers: opts.headers || {} };
+          var req = { url: opts.url, headers: opts.headers || {}, timeout: 30000 };
           if (opts.body !== undefined) req.body = opts.body;
           var cb = function (err, resp, data) {
             if (err) return reject({ error: String(err) });

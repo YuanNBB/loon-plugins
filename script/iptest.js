@@ -402,12 +402,15 @@ async function fetchIpinfoIo(ip) {
   const ipResults = await Promise.allSettled(IP_APIS.map((u) => httpGet(u, {}, 6000)));
   for (const r of ipResults) {
     if (r.status !== "fulfilled") continue;
-    const j = safeJsonParse(r.value.data);
+    const raw = r.value.data;
+    const j = typeof raw === "object" ? raw : safeJsonParse(raw);
     if (j && (j.ip || j.query)) {
       ip = j.ip || j.query;
       if (j.location || j.asn) cachedIpapiResponse = j;
       break;
     }
+    const m = String(raw || "").match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/);
+    if (m) { ip = m[0]; break; }
   }
 
   if (!ip) {

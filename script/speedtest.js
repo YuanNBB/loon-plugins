@@ -39,13 +39,40 @@
     return;
   }
 
-  var nodes = [];
-  try { nodes = JSON.parse($persistentStore.read("speedtest_nodes") || "[]"); } catch (e) {}
-  if (!nodes.length) {
-    $notification.post("节点下载速度测试", "还没有节点列表", "长按任意节点可测单个；全部节点列表等 Muse 连上 Loon 后帮你写入");
-    $done({});
-    return;
+  // 用 $config API 枚举全部节点：getConfig 拿策略组，getSubPolicies 拿组内成员，
+  // 剔除策略组名和 DIRECT/REJECT，剩下的就是叶子节点。
+  function collectNodes(cb) {
+    var groups = [];
+    try { groups = JSON.parse($config.getConfig() || "{}").all_policy_groups || []; } catch (e) {}
+    if (!groups.length) { cb([]); return; }
+    var groupSet = {};
+    groups = groups.map(function (g) { return typeof g === "string" ? g : (g && (g.name || g.policy)); }).filter(Boolean);
+    groups.forEach(function (g) { groupSet[g] = true; });
+    var found = {}, pending = groups.length;
+    groups.forEach(function (g) {
+      $config.getSubPolicies(g, function (text) {
+        try {
+          (text ? JSON.parse(text) : []).forEach(function (item) {
+            var name = typeof item === "string" ? item : (item && (item.name || item.policy || item.node));
+            if (name && !groupSet[name] && name !== "DIRECT" && name !== "REJECT") found[name] = true;
+          });
+        } catch (e) {}
+        if (--pending === 0) cb(Object.keys(found));
+      });
+    });
   }
+
+  collectNodes(function (nodes) {
+    if (!nodes.length) {
+      $notification.post("节点下载速度测试", "没枚举到节点", "请确认 Loon 版本支持 $config API，或长按节点测单个");
+      $done({});
+      return;
+    }
+    runAll(nodes);
+  });
+  return;
+
+  function runAll(nodes) {
 
   var results = [];
   (function next(i) {
@@ -53,4 +80,5 @@
     console.log("[speedtest] (" + (i + 1) + "/" + nodes.length + ") " + nodes[i]);
     testNode(nodes[i]).then(function (r) { results.push(r); next(i + 1); });
   })(0);
+  }
 })();

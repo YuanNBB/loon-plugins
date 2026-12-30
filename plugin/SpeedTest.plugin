@@ -4,5 +4,5 @@
 #!homepage=https://github.com/YuanNBB/loon-plugins
 
 [Script]
-generic script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/speedtest3.js, tag=测下载速度, timeout=60
-cron "0 0 29 2 *" script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/speedtest3.js, tag=测全部节点下载速度, timeout=1800
+generic script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/speedtest.js, tag=测下载速度, timeout=60
+cron "0 0 29 2 *" script-path=https://raw.githubusercontent.com/YuanNBB/loon-plugins/main/script/speedtest.js, tag=测全部节点下载速度, timeout=1800
