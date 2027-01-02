@@ -382,11 +382,46 @@ async function fetchIpinfoIo(ip) {
   return { detected, asnType };
 }
 
+
+// ---------- AI 解锁检测 ----------
+// 测出口地区是否被各家允许，不测账号资格
+const AI_BLOCKED = ["CN","HK","MO","RU","BY","IR","KP","SY","CU","VE"];
+async function checkChatGPT() {
+  const { data } = await httpGet("https://chatgpt.com/cdn-cgi/trace", {}, 8000);
+  const m = String(data).match(/loc=([A-Z]{2})/);
+  if (!m) return "❓ 检测失败";
+  return AI_BLOCKED.includes(m[1]) ? `🚫 未解锁 (${m[1]})` : `✅ 已解锁 (${m[1]})`;
+}
+async function checkClaude() {
+  try {
+    const { resp, data } = await httpGet("https://claude.ai/", {}, 8000);
+    const body = String(data);
+    if (/app-unavailable|not available in your region|unsupported_country/i.test(body)) return "🚫 未解锁";
+    return resp && resp.status < 400 ? "✅ 已解锁" : "❓ 检测失败";
+  } catch (e) { return "❓ 检测失败"; }
+}
+async function checkGemini() {
+  try {
+    const { resp, data } = await httpGet("https://gemini.google.com/", {}, 8000);
+    const body = String(data);
+    if (/not available in your country|isn't available/i.test(body)) return "🚫 未解锁";
+    return resp && resp.status < 400 ? "✅ 已解锁" : "❓ 检测失败";
+  } catch (e) { return "❓ 检测失败"; }
+}
+async function checkAntigravity() {
+  try {
+    const { resp, data } = await httpGet("https://antigravity.google/", {}, 8000);
+    const body = String(data);
+    if (/not available in your country|isn't available|unsupported/i.test(body)) return "🚫 未解锁";
+    return resp && resp.status < 400 ? "✅ 已解锁" : "❓ 检测失败";
+  } catch (e) { return "❓ 检测失败"; }
+}
+
 // ========== 主逻辑 ==========
 
 (async () => {
   // 10 分钟缓存：同一节点重复查询直接返回
-  const cacheKey = "iptest_cache_" + (nodeName || "default");
+  const cacheKey = "iptest_cache_v2_" + (nodeName || "default");
   try {
     const cached = JSON.parse($persistentStore.read(cacheKey) || "null");
     if (cached && Date.now() - cached.at < 10 * 60 * 1000 && cached.result) {
@@ -426,6 +461,10 @@ async function fetchIpinfoIo(ip) {
     dbipHtml: fetchDbipHtml(ip),
     scamHtml: fetchScamalyticsHtml(ip),
     ipregistry: fetchIpregistry(ip),
+    aiChatGPT: checkChatGPT().catch(() => "❓ 检测失败"),
+    aiClaude: checkClaude(),
+    aiGemini: checkGemini(),
+    aiAntigravity: checkAntigravity(),
   };
 
   const results = await Promise.allSettled(
@@ -573,6 +612,11 @@ async function fetchIpinfoIo(ip) {
     }
   }
 
+  html += `</br><b><font color=#FF6347>—— AI 解锁 ——</font></b></br>`;
+  html += `<b>ChatGPT</b>：${ok.aiChatGPT || "❓ 检测失败"}</br>`;
+  html += `<b>Claude</b>：${ok.aiClaude || "❓ 检测失败"}</br>`;
+  html += `<b>Gemini</b>：${ok.aiGemini || "❓ 检测失败"}</br>`;
+  html += `<b>反重力</b>：${ok.aiAntigravity || "❓ 检测失败"}</br>`;
   html += `</br><font color=#6959CD><b>节点</b> ➟ ${nodeName || "-"}</font>`;
   html += `</p>`;
 
