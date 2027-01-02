@@ -387,14 +387,19 @@ async function fetchIpinfoIo(ip) {
 // 测出口地区是否被各家允许，不测账号资格
 const AI_BLOCKED = ["CN","HK","MO","RU","BY","IR","KP","SY","CU","VE"];
 async function checkChatGPT() {
-  const { data } = await httpGet("https://chatgpt.com/cdn-cgi/trace", {}, 8000);
-  const m = String(data).match(/loc=([A-Z]{2})/);
-  if (!m) return "❓ 检测失败";
-  return AI_BLOCKED.includes(m[1]) ? `🚫 未解锁 (${m[1]})` : `✅ 已解锁 (${m[1]})`;
+  const urls = ["https://chatgpt.com/cdn-cgi/trace", "https://chat.openai.com/cdn-cgi/trace"];
+  for (const url of urls) {
+    try {
+      const { data } = await httpGet(url, { "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15" }, 10000);
+      const m = String(data).match(/loc=([A-Z]{2})/);
+      if (m) return AI_BLOCKED.includes(m[1]) ? `🚫 未解锁 (${m[1]})` : `✅ 已解锁 (${m[1]})`;
+    } catch (e) {}
+  }
+  return "❓ 检测失败";
 }
 async function checkClaude() {
   try {
-    const { resp, data } = await httpGet("https://claude.ai/", {}, 8000);
+    const { resp, data } = await httpGet("https://claude.ai/", { "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15" }, 10000);
     const body = String(data);
     if (/app-unavailable|not available in your region|unsupported_country/i.test(body)) return "🚫 未解锁";
     return resp && resp.status < 400 ? "✅ 已解锁" : "❓ 检测失败";
@@ -421,7 +426,7 @@ async function checkAntigravity() {
 
 (async () => {
   // 10 分钟缓存：同一节点重复查询直接返回
-  const cacheKey = "iptest_cache_v2_" + (nodeName || "default");
+  const cacheKey = "iptest_cache_v3_" + (nodeName || "default");
   try {
     const cached = JSON.parse($persistentStore.read(cacheKey) || "null");
     if (cached && Date.now() - cached.at < 10 * 60 * 1000 && cached.result) {
